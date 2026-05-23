@@ -18,7 +18,7 @@ modules:
 project:
   name: academy-management-platform
   code_root: ""
-  verify_command: ""
+  verify_command: "pnpm verify:poc"
 
 architecture:
   python_source_roots: []

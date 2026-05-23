@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum LessonTypeCode {
+  makeup
+  pitch
+  pronunciation
+}
+
+enum ReservationType {
+  practice_room
+  lesson
+}
+
+enum ReservationStatus {
+  reserved
+  cancelled
+}
+
+model Member {
+  id           String        @id @default(cuid())
+  name         String
+  phoneNumber  String        @unique
+  passwordHash String
+  reservations Reservation[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model PracticeRoom {
+  id          String             @id @default(cuid())
+  name        String
+  capacity    Int
+  description String
+  slots       AvailabilitySlot[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model LessonType {
+  id              String             @id @default(cuid())
+  code            LessonTypeCode      @unique
+  name            String
+  capacity        Int
+  durationMinutes Int
+  slots           AvailabilitySlot[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+}
+
+model AvailabilitySlot {
+  id             String        @id @default(cuid())
+  targetType     ReservationType
+  practiceRoomId String?
+  lessonTypeId   String?
+  startsAt       DateTime
+  endsAt         DateTime
+  capacity       Int
+  practiceRoom   PracticeRoom? @relation(fields: [practiceRoomId], references: [id])
+  lessonType     LessonType?   @relation(fields: [lessonTypeId], references: [id])
+  reservations   Reservation[]
+
+  @@index([targetType, startsAt])
+  @@index([practiceRoomId, startsAt])
+  @@index([lessonTypeId, startsAt])
+}
+
+model Reservation {
+  id        String            @id @default(cuid())
+  memberId  String
+  slotId    String
+  type      ReservationType
+  status    ReservationStatus @default(reserved)
+  startsAt  DateTime
+  endsAt    DateTime
+  member    Member            @relation(fields: [memberId], references: [id])
+  slot      AvailabilitySlot  @relation(fields: [slotId], references: [id])
+  createdAt DateTime          @default(now())
+
+  @@index([memberId, startsAt])
+  @@index([slotId, status])
+}

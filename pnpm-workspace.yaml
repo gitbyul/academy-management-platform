@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - "@nestjs/core"
+  - "@prisma/engines"
+  - esbuild
+  - prisma
+  - sharp
+ignoredBuiltDependencies:
+  - "@scarf/scarf"
+allowBuilds:
+  '@nestjs/core': true
+  '@prisma/engines': true
+  '@scarf/scarf': true
+  esbuild: true
+  prisma: true
+  sharp: true
